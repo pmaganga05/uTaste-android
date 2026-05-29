@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Theme.UTaste" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+        <item name="colorPrimary">@color/uottawa_red</item>
+        <item name="colorPrimaryVariant">@color/uottawa_red_light</item>
+        <item name="colorOnPrimary">@color/uottawa_white</item>
+        <item name="colorSecondary">@color/uottawa_dark</item>
+        <item name="colorSecondaryVariant">@color/uottawa_grey_light</item>
+        <item name="colorOnSecondary">@color/uottawa_white</item>
+        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+    </style>
+
+</resources>

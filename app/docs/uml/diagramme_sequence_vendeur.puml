@@ -1,0 +1,62 @@
+@startuml
+title uTaste — Diagramme de séquence : Parcours principal Vendeur
+
+actor Waiter
+
+participant "WaiterHomeActivity" as home
+participant "WaiterRecipesAndCaloriesActivity" as viewCal
+participant "WaiterRecipeListActivity" as listForSale
+participant "RecordSaleActivity" as recordSale
+participant "SalesReportActivity" as salesReport
+participant "RecipeRepository" as recipeRepo
+participant "DatabaseHelper" as db
+
+== Accès à l accueil Vendeur ==
+Waiter -> home : ouvrir l écran WaiterHome\n(après authentification)
+
+alt Consulter "View Recipes & Calories"
+    Waiter -> home : clic bouton\n"View Recipes & Calories"
+    home -> viewCal : startActivity()
+
+    viewCal -> recipeRepo : getAllRecipePlusCalories()
+    recipeRepo -> db : SELECT recettes + calories
+    db --> recipeRepo : List<RecipePlusCalories>
+    recipeRepo --> viewCal : liste des recettes + calories
+    viewCal --> Waiter : affichage de la liste
+else Enregistrer une vente ("Record & Sale")
+    Waiter -> home : clic bouton\n"Record & Sale"
+    home -> listForSale : startActivity()
+
+    
+    listForSale -> recipeRepo : getAllRecipes()
+    recipeRepo -> db : SELECT * FROM recipes
+    db --> recipeRepo : List<Recipe>
+    recipeRepo --> listForSale : liste de recettes
+
+    
+    Waiter -> listForSale : sélectionner une recette
+    listForSale -> recordSale : startActivity(recipeId, recipeName)
+
+    
+    Waiter -> recordSale : saisir note + commentaire\nclic "Save"
+
+    recordSale -> db : insertSale(recipeId, note, appreciation)
+    db --> recordSale : saleId
+
+    alt insertion réussie
+        recordSale --> Waiter : message "Sale recorded successfully"
+        recordSale -> recordSale : finish()
+    else erreur
+        recordSale --> Waiter : message d erreur
+    end
+else Consulter le "Sales Report"
+    Waiter -> home : clic bouton\n"Sales Report"
+    home -> salesReport : startActivity()
+
+    salesReport -> db : getSalesReport()
+    db --> salesReport : List<SalesReportItem>
+
+    salesReport --> Waiter : affichage du bilan\n(recette, nb ventes, note moyenne)
+end
+
+@enduml

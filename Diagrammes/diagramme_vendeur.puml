@@ -1,0 +1,77 @@
+@startuml
+title uTaste — Diagramme de classes : Module Vendeur / Waiter
+
+
+
+package "model" {
+    abstract class User {
+        + email : String
+        + password : String
+        + firstName : String
+        + lastName : String
+        + role() : String
+    }
+
+    class Waiter extends User {
+        + role() : String
+    }
+
+    class Recipe {
+        - id : int
+        - name : String
+        - description : String
+        - imageUri : String
+    }
+
+    
+    class Sale {
+        - id : long
+        - recipeId : long
+        - waiterEmail : String
+        - rating : int
+        - comment : String
+        - createdAt : Date
+    }
+
+    
+    class SalesReportItem {
+        + recipeName : String
+        + totalSales : int
+        + avgRating : float
+    }
+}
+
+package "data" {
+    class DatabaseHelper {
+        + getReadableDatabase() : SQLiteDatabase
+        + getWritableDatabase() : SQLiteDatabase
+        --
+        + insertSale(recipeId : long, note : float, appreciation : String) : long
+        + getSalesReport() : List<SalesReportItem>
+    }
+
+    
+    class WaiterRepository {
+        - dbHelper : DatabaseHelper
+        --
+        + addWaiter(waiter : Waiter) : void
+        + deleteWaiter(email : String) : void
+        + getAllWaiters() : List<Waiter>
+        + authenticateWaiter(email : String, password : String) : boolean
+    }
+}
+
+
+
+Waiter "1" --> "0..*" Sale : enregistre
+Recipe "1" <-- "0..*" Sale : concerne
+
+SalesReportItem ..> Recipe : regroupe les ventes par recette
+
+
+
+WaiterRepository "1" --> "1" DatabaseHelper : utilise
+DatabaseHelper ..> Sale : persiste les ventes
+DatabaseHelper ..> SalesReportItem : construit le rapport
+
+@enduml

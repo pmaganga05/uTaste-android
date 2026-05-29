@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@android:color/white">
+
+    <TextView
+        android:id="@+id/itemRecipeName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Recipe Name"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#000000"
+        android:layout_marginBottom="6dp"/>
+
+    <TextView
+        android:id="@+id/itemTotalSales"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Total Sales: 0"
+        android:textSize="16sp"
+        android:textColor="#555555"
+        android:layout_marginBottom="4dp"/>
+
+    <TextView
+        android:id="@+id/itemAvgRating"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Average Rating: 0.0"
+        android:textSize="16sp"
+        android:textColor="#555555"/>
+</LinearLayout>

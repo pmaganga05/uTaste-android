@@ -1,0 +1,194 @@
+@startuml
+title uTaste — Diagramme de classes (Modèle conceptuel complet, Livrable 4)
+
+
+
+abstract class User {
+    - id : long
+    - firstName : String
+    - lastName : String
+    - email : String
+    - password : String
+    - createdAt : Date
+    - updatedAt : Date
+    + authenticate(pwd : String) : boolean
+    + changePassword(newPwd : String) : void
+}
+
+class Admin {
+    + createWaiter(email : String, name : String) : Waiter
+    + deleteWaiter(email : String) : boolean
+    + resetPassword(u : User) : void
+    + resetDatabase() : void
+}
+
+class Chef {
+    + createRecipe(name : String, desc : String, img : String) : Recipe
+    + editRecipe(r : Recipe) : void
+    + deleteRecipe(id : long) : void
+}
+
+class Waiter {
+    + recordSale(recipe : Recipe, rating : int, comment : String) : Sale
+    + getSalesReport() : List<SalesReportItem>
+}
+
+User <|-- Admin
+User <|-- Chef
+User <|-- Waiter
+
+
+
+
+class AuthService {
+    - store : InMemoryUserStore
+    + login(email : String, password : String) : User
+    + resolveRole(email : String) : String
+    + resetToDefault(email : String) : boolean
+}
+
+class InMemoryUserStore {
+    - users : List<User>
+    + find(email : String) : User
+    + addUser(u : User) : void
+    + removeUser(email : String) : void
+    + getAll() : List<User>
+}
+
+AuthService --> InMemoryUserStore
+
+
+
+class Recipe {
+    - id : long
+    - name : String
+    - description : String
+    - imageUri : String
+    - ingredients : List<Ingredient>
+    + addIngredient(i : Ingredient) : void
+    + updateIngredient(i : Ingredient) : void
+    + removeIngredient(i : Ingredient) : void
+    + getNutritionalSummary() : RecipeNutritionSummary
+}
+
+class Ingredient {
+    - id : long
+    - recipeId : long
+    - name : String
+    - qrCode : String
+    - quantity : double            ' pourcentage dans la recette
+    - carbohydrates100g : double
+    - fat100g : double
+    - proteins100g : double
+    - fibers100g : double
+    - salt100g : double
+    + loadFromQR(qrCode : String) : void
+}
+
+
+class RecipeNutritionSummary {
+    + totalCarbohydrates : double
+    + totalFat : double
+    + totalProteins : double
+    + totalFibers : double
+    + totalSalt : double
+    + getTotalCalories() : double
+}
+
+
+class RecipePlusCalories {
+    + id : long
+    + name : String
+    + description : String
+    + imageUri : String
+    + totalCalories : double
+}
+
+
+Recipe "1" o-- "0..*" Ingredient
+
+
+
+class Sale {
+    - id : long
+    - recipeId : long
+    - waiterEmail : String
+    - rating : int
+    - comment : String
+    - createdAt : Date
+}
+
+
+class SalesReportItem {
+    + recipeName : String
+    + totalSales : int
+    + avgRating : float
+}
+
+' Associations du domaine des ventes
+Waiter "1" --> "0..*" Sale : recordSale()
+Recipe "1" <-- "0..*" Sale : concerne
+SalesReportItem ..> Recipe : regroupe par recette
+
+
+
+
+class DatabaseHelper {
+    + getWritableDatabase() : SQLiteDatabase
+    + getReadableDatabase() : SQLiteDatabase
+    + onCreate(db : SQLiteDatabase) : void
+    + onUpgrade(db : SQLiteDatabase, oldV : int, newV : int) : void
+    --
+    ' gestion des recettes
+    ' (schéma simplifié au niveau conceptuel)
+    ' ...
+    ' gestion des ingrédients
+    ' ...
+    ' gestion des ventes pour le rôle Vendeur
+    + insertSale(recipeId : long, note : float, appreciation : String) : long
+    + getSalesReport() : List<SalesReportItem>
+}
+
+class RecipeRepository {
+    - dbHelper : DatabaseHelper
+    + insertRecipe(recipe : Recipe) : long
+    + updateRecipe(recipe : Recipe) : boolean
+    + deleteRecipe(id : long) : boolean
+    + getAllRecipes() : List<Recipe>
+    + getAllRecipePlusCalories() : List<RecipePlusCalories>
+}
+
+class IngredientRepository {
+    - dbHelper : DatabaseHelper
+    + insertIngredient(i : Ingredient) : long
+    + getIngredientByQR(qr : String) : Ingredient
+    + updateIngredient(i : Ingredient) : boolean
+    + deleteIngredient(id : long) : boolean
+    + getIngredientsByRecipeId(recipeId : long) : List<Ingredient>
+}
+
+RecipeRepository --> Recipe
+RecipeRepository --> RecipePlusCalories
+IngredientRepository --> Ingredient
+DatabaseHelper --> RecipeRepository
+DatabaseHelper --> IngredientRepository
+DatabaseHelper --> SalesReportItem
+DatabaseHelper --> Sale
+
+
+
+
+class NutritionCalculator {
+    + computeRecipeSummary(ingredients : List<Ingredient>) : RecipeNutritionSummary
+}
+
+class OpenFoodFactsManager {
+    + fetchIngredientFromQr(qrCode : String) : Ingredient
+}
+
+NutritionCalculator ..> Ingredient : lit quantite et valeurs 100g
+NutritionCalculator ..> RecipeNutritionSummary : remplit
+OpenFoodFactsManager ..> Ingredient : remplit depuis API
+Recipe ..> NutritionCalculator : utilise pour getNutritionalSummary()
+
+@enduml

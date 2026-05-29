@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="uottawa_red">#9D2235</color>
+    <color name="uottawa_red_light">#C63547</color>
+    <color name="uottawa_dark">#1C1C1C</color>
+    <color name="uottawa_grey_light">#F5F5F5</color>
+    <color name="uottawa_white">#FFFFFF</color>
+
+    <!-- Ces couleurs sont gardées pour éviter des erreurs de lien dans certains fichiers -->
+    <color name="purple_200">@color/uottawa_red_light</color>
+    <color name="purple_700">@color/uottawa_red</color>
+    <color name="teal_200">@color/uottawa_grey_light</color>
+    <color name="teal_700">@color/uottawa_dark</color>
+    <color name="black">@color/uottawa_dark</color>
+    <color name="white">@color/uottawa_white</color>
+</resources>

@@ -1,0 +1,101 @@
+@startuml
+title uTaste — Diagramme de classes : Module Nutrition
+
+
+
+package "model" {
+    class Recipe {
+        - id : int
+        - name : String
+        - description : String
+        - imageUri : String
+    }
+
+    class Ingredient {
+        - id : int
+        - recipeId : int
+        - qrCode : String
+        - name : String
+        - quantity : double
+        - carbohydrates100g : double
+        - fat100g : double
+        - proteins100g : double
+        - fibers100g : double
+        - salt100g : double
+    }
+
+  
+    class RecipeNutritionSummary {
+        + totalCarbohydrates : double
+        + totalFat : double
+        + totalProteins : double
+        + totalFibers : double
+        + totalSalt : double
+        + getTotalCalories() : double
+    }
+
+   
+    class RecipePlusCalories {
+        - id : long
+        - name : String
+        - description : String
+        - imageUri : String
+        - totalCalories : double
+    }
+}
+
+package "data" {
+    class DatabaseHelper {
+        + getReadableDatabase() : SQLiteDatabase
+        + getWritableDatabase() : SQLiteDatabase
+        --
+        + insertIngredient(ingredient : Ingredient) : long
+        + getIngredientsForRecipe(recipeId : int) : List<Ingredient>
+        + getAllRecipes() : List<Recipe>
+    }
+
+    class IngredientRepository {
+        - dbHelper : DatabaseHelper
+        --
+        + getIngredientsForRecipe(recipeId : int) : List<Ingredient>
+        + insertIngredient(ingredient : Ingredient) : long
+        + updateIngredient(ingredient : Ingredient) : int
+        + deleteIngredientsForRecipe(recipeId : int) : int
+    }
+
+    class RecipeRepository {
+        - dbHelper : DatabaseHelper
+        - ingredientRepository : IngredientRepository
+        
+        + getAllRecipes() : List<Recipe>
+        + getRecipeById(id : int) : Recipe
+        + getAllRecipePlusCalories() : List<RecipePlusCalories>
+    }
+
+    class OpenFoodFactsManager {
+        + fetchIngredientFromQr(qrCode : String) : Ingredient
+    }
+
+    
+    class NutritionCalculator {
+        + computeRecipeSummary(ingredients : List<Ingredient>) : RecipeNutritionSummary
+    }
+}
+
+
+
+Recipe "1" -- "0..*" Ingredient : contient
+
+
+
+IngredientRepository "1" --> "1" DatabaseHelper : utilise
+RecipeRepository "1" --> "1" DatabaseHelper : utilise
+RecipeRepository ..> IngredientRepository : lit les ingrédients
+RecipeRepository ..> NutritionCalculator : calcule le bilan
+NutritionCalculator ..> Ingredient : lit quantite et valeurs 100g
+NutritionCalculator ..> RecipeNutritionSummary : remplit
+OpenFoodFactsManager ..> Ingredient : remplit depuis API
+
+RecipePlusCalories ..> Recipe : reprend les infos de base
+
+@enduml
